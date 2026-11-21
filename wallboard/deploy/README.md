@@ -32,11 +32,11 @@ Contents: [Requirements](#requirements) · [Install](#install) · [First login a
 
 The installer is safe to run again at any time. It:
 
-- installs the packages `python3-venv`, `chromium` (or `chromium-browser` on older images), `wlr-randr`, `libheif1`, `curl`, and `unclutter-xfixes` if available;
+- installs the packages `python3-venv`, `chromium` (or `chromium-browser` on older images), `wlr-randr`, `libheif1`, `curl`, and `wlopm` and `unclutter-xfixes` if available;
 - creates the Python environment in `~/wallboard/.venv` and installs the server into it;
 - creates the data directory `~/wallboard-data` and sets the admin password if none is set yet;
 - installs and starts the `wallboard` systemd service (it restarts automatically if it crashes, and starts at boot). It listens on port 8080 and also on port 80, so `http://<hostname>.local/` works without `:8080`. If port 80 cannot be used (for example another web server already has it), the log says so and port 8080 keeps working;
-- adds a marked block to `~/.config/labwc/autostart` that rotates the screen and starts Chromium in kiosk mode once the server answers, restarting the browser if it closes;
+- adds a marked block to `~/.config/labwc/autostart` that rotates the screen, powers the monitor off during night mode (`deploy/screen-power.sh` with `wlopm`) and starts Chromium in kiosk mode once the server answers, restarting the browser if it closes;
 - maps the touchscreen to the display in `~/.config/labwc/rc.xml` (`<touch deviceName="" mapToOutput="HDMI-A-1"/>`), so touches line up after rotation. If the file already has a `<touch>` line, it leaves it alone and tells you. Before changing the file, it saves a backup as `rc.xml.wallboard-bak`;
 - turns off screen blanking (`raspi-config nonint do_blanking 1`).
 
@@ -149,7 +149,8 @@ The board reconnects to the restarted server by itself, notices that the display
 - **Picture upside down:** rerun the installer with `ROTATION=270 ./wallboard/deploy/install.sh` and reboot.
 - **Touches land in the wrong place:** the touchscreen is not mapped to the rotated output. Check `~/.config/labwc/rc.xml` for `<touch deviceName="" mapToOutput="HDMI-A-1"/>`, using the output name that `wlr-randr` shows. Then reboot.
 - **Black screen or desktop instead of the board:** check that desktop autologin is on, that `~/.config/labwc/autostart` contains the `# >>> wallboard >>>` block, and that the server runs (see above).
-- **Screen goes dark after a while:** run `sudo raspi-config nonint do_blanking 1` and reboot. (Night mode in Settings dims the board on purpose.)
+- **Screen goes dark after a while:** run `sudo raspi-config nonint do_blanking 1` and reboot. (Night mode in Settings turns the screen off on purpose; a touch wakes it.)
+- **Night mode shows a dark clock but the monitor stays on:** the autostart block runs `deploy/screen-power.sh`, which powers the monitor off with `wlopm` (installed by the script when available). Check `command -v wlopm` and that the `# >>> wallboard >>>` block has the `screen-power.sh` line (rerun the install script if not), then reboot. `curl http://localhost:8080/api/screen` on the Pi shows what the board asks for (`on` / `off`). If your monitor's touch stops working while it is powered off, untick "Power the monitor off too" in Settings.
 - **Calendars or Home Assistant not updating:** the board shows an offline indicator when it loses the server or Home Assistant. Check Settings: *Test connection* for Home Assistant, and the status next to each Google account.
 
 ## Development

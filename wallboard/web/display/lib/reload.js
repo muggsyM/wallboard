@@ -5,11 +5,11 @@
 //   remembered; a later different one means the server was updated, so reload to pick up
 //   the new display code. `known` stays the loaded build until the page actually reloads.
 //
-// nightlyReloadMinute(night) -> local minute of day for the nightly safety reload: the
-//   night-mode start when night mode is on, else 03:30 (long-running renderer leaks).
+// nightlyReloadMinute(night, now, tz) -> local minute of day for the nightly safety reload:
+//   today's night-mode start when night mode is on, else 03:30 (long-running renderer leaks).
 // crossedMinute(prev, cur, target) -> true once, on the tick where local time reaches target.
 
-import { parseHHMM } from "./night.js";
+import { nightStartToday } from "./night.js";
 
 const DEFAULT_NIGHTLY_MINUTE = 3 * 60 + 30;
 const DAY = 24 * 60;
@@ -20,9 +20,8 @@ export function trackBuild(known, incoming) {
   return { known, reload: incoming !== known };
 }
 
-export function nightlyReloadMinute(night) {
-  const start = night?.enabled ? parseHHMM(night.start) : null;
-  return start ?? DEFAULT_NIGHTLY_MINUTE;
+export function nightlyReloadMinute(night, now, tz) {
+  return nightStartToday(now, night, tz) ?? DEFAULT_NIGHTLY_MINUTE;
 }
 
 export function crossedMinute(prev, cur, target) {

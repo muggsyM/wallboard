@@ -8,6 +8,17 @@ from pydantic import ValidationError
 from wallboard.config import Config, ConfigStore, GoogleAccount, Tile
 
 
+def test_night_weekend_times_optional_and_validated():
+    from wallboard.config import NightMode
+
+    n = NightMode()
+    assert (n.weekend_start, n.weekend_end, n.screen_off) == (None, None, True)
+    assert NightMode(weekend_start="23:30", weekend_end="8:00").weekend_end == "8:00"
+    for bad in ("24:00", "late", "23:5", ""):
+        with pytest.raises(ValidationError):
+            NightMode(weekend_start=bad)
+
+
 def test_defaults_created(data_dir):
     store = ConfigStore(data_dir)
     assert store.config.language == "cs"

@@ -120,15 +120,39 @@ function renderGeneral() {
       field(t("admin_touch_pause"), numberInput(c, "touch_pause_seconds", { min: 15 }), { loc: "touch_pause_seconds" }),
     ),
     field(t("admin_public_view"), checkbox(c, "public_view"), { loc: "public_view", inline: true }),
+    ...renderNight(c.night),
+  );
+}
+
+// Night mode: weekday times, optional weekend times (Friday and Saturday nights), monitor power.
+function renderNight(n) {
+  const weekend = n.weekend_start != null || n.weekend_end != null;
+  const toggleWeekend = (e) => {
+    n.weekend_start = e.target.checked ? n.start : null;
+    n.weekend_end = e.target.checked ? n.end : null;
+    markDirty();
+    rerender("general");
+  };
+  return [
     h("h3", { text: t("admin_night") }),
-    field(t("admin_night_enabled"), checkbox(c.night, "enabled"), { loc: "night.enabled", inline: true }),
+    field(t("admin_night_enabled"), checkbox(n, "enabled"), { loc: "night.enabled", inline: true }),
+    field(t("admin_night_screen_off"), checkbox(n, "screen_off"), { loc: "night.screen_off", inline: true }),
     h(
       "div",
       { class: "grid2" },
-      field(t("admin_night_start"), textInput(c.night, "start", { type: "time" }), { loc: "night.start" }),
-      field(t("admin_night_end"), textInput(c.night, "end", { type: "time" }), { loc: "night.end" }),
+      field(t(weekend ? "admin_night_weekdays_start" : "admin_night_start"), textInput(n, "start", { type: "time" }), { loc: "night.start" }),
+      field(t(weekend ? "admin_night_weekdays_end" : "admin_night_end"), textInput(n, "end", { type: "time" }), { loc: "night.end" }),
     ),
-  );
+    field(t("admin_night_weekend"), h("input", { type: "checkbox", checked: weekend, onchange: toggleWeekend }), { inline: true }),
+    weekend
+      ? h(
+          "div",
+          { class: "grid2" },
+          field(t("admin_night_weekend_start"), textInput(n, "weekend_start", { type: "time", nullable: true }), { loc: "night.weekend_start" }),
+          field(t("admin_night_weekend_end"), textInput(n, "weekend_end", { type: "time", nullable: true }), { loc: "night.weekend_end" }),
+        )
+      : null,
+  ];
 }
 
 function renderFamily() {

@@ -84,6 +84,12 @@ async def index() -> FileResponse:
     return FileResponse(WEB_DIR / "display" / "index.html", headers=REVALIDATE)
 
 
+@router.get("/api/screen", dependencies=[Depends(auth.require_loopback)])
+async def screen(request: Request) -> PlainTextResponse:
+    """"on" or "off": polled by deploy/screen-power.sh, which powers the monitor with wlopm."""
+    return PlainTextResponse("on" if request.app.state.hub.screen_on() else "off", headers={"Cache-Control": "no-store"})
+
+
 def _ws_role(ws: WebSocket) -> str | None:
     """Who is connecting, decided once at connect time; None means refuse.
 
@@ -126,7 +132,14 @@ async def display_ws(ws: WebSocket) -> None:
                 msg = json.loads(frame["text"])
             except (KeyError, TypeError, ValueError):
                 continue
-            if not isinstance(msg, dict) or msg.get("type") != "action":
+            if not isinstance(msg, dict):
+                continue
+            if msg.get("type") == "screen":
+                # Only the kiosk on the Pi decides whether the monitor is powered.
+                if role == "kiosk" and isinstance(msg.get("on"), bool):
+                    hub.set_screen(ws, msg["on"])
+                continue
+            if msg.get("type") != "action":
                 continue
             action_id, entity_id = msg.get("id"), msg.get("entity_id")
             command = msg.get("command")

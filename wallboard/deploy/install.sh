@@ -79,6 +79,12 @@ if apt_has unclutter-xfixes; then
 else
     echo "Note: unclutter-xfixes is not available - skipping it (the wallboard hides the cursor itself)."
 fi
+# wlopm powers the monitor off during night mode (deploy/screen-power.sh).
+if apt_has wlopm; then
+    packages+=(wlopm)
+else
+    echo "Note: wlopm is not available - at night the board shows a dark clock but the monitor stays on."
+fi
 sudo apt-get install -y "${packages[@]}"
 
 # --- python venv and app --------------------------------------------------------------------

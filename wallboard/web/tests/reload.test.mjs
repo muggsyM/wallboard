@@ -20,10 +20,18 @@ test("a snapshot without a build never reloads", () => {
 });
 
 test("nightly reload at night-mode start, else 03:30", () => {
-  assert.equal(nightlyReloadMinute({ enabled: true, start: "23:00", end: "06:00" }), 23 * 60);
-  assert.equal(nightlyReloadMinute({ enabled: false, start: "23:00", end: "06:00" }), 3 * 60 + 30);
-  assert.equal(nightlyReloadMinute({ enabled: true, start: "bad", end: "06:00" }), 3 * 60 + 30);
-  assert.equal(nightlyReloadMinute(null), 3 * 60 + 30);
+  const TZ = "Europe/Prague";
+  const thu = new Date("2026-11-19T12:00:00+01:00").getTime();
+  const fri = new Date("2026-11-20T12:00:00+01:00").getTime();
+  const n = { enabled: true, start: "23:00", end: "06:00" };
+  assert.equal(nightlyReloadMinute(n, thu, TZ), 23 * 60);
+  assert.equal(nightlyReloadMinute({ ...n, enabled: false }, thu, TZ), 3 * 60 + 30);
+  assert.equal(nightlyReloadMinute({ ...n, start: "bad" }, thu, TZ), 3 * 60 + 30);
+  assert.equal(nightlyReloadMinute(null, thu, TZ), 3 * 60 + 30);
+  // Friday night uses the weekend start.
+  const w = { ...n, weekend_start: "23:45", weekend_end: "08:00" };
+  assert.equal(nightlyReloadMinute(w, thu, TZ), 23 * 60);
+  assert.equal(nightlyReloadMinute(w, fri, TZ), 23 * 60 + 45);
 });
 
 test("crossedMinute: fires once when local time reaches the target", () => {

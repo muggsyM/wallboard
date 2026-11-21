@@ -395,6 +395,64 @@ def test_ws_lan_admin_on_port_80_same_origin(app):
         assert ws.receive_json() == {"type": "viewer", "can_act": True}
 
 
+# ---- screen power: the kiosk reports night mode, deploy/screen-power.sh polls /api/screen -----
+
+
+def _sync(ws):
+    """Round-trip an action so every earlier message on this socket has been handled."""
+    ws.send_json({"type": "action", "id": "sync", "entity_id": "light.x"})
+    while ws.receive_json().get("type") != "action_result":
+        pass
+
+
+def test_screen_follows_kiosk_report(app, client):
+    assert client.get("/api/screen").text == "on"  # nobody reported: fail safe
+    with client.websocket_connect("/ws") as ws:
+        ws.receive_json()
+        ws.receive_json()
+        ws.send_json({"type": "screen", "on": False})
+        _sync(ws)
+        r = client.get("/api/screen")
+        assert (r.text, r.headers["cache-control"]) == ("off", "no-store")
+        ws.send_json({"type": "screen", "on": "yes"})  # ignored: not a bool
+        _sync(ws)
+        assert client.get("/api/screen").text == "off"
+        ws.send_json({"type": "screen", "on": True})
+        _sync(ws)
+        assert client.get("/api/screen").text == "on"
+
+
+def test_screen_stays_off_briefly_after_kiosk_disconnects(app, client, monkeypatch):
+    import wallboard.hub as hub_mod
+
+    clock = [1000.0]
+    monkeypatch.setattr(hub_mod.time, "monotonic", lambda: clock[0])
+    with client.websocket_connect("/ws") as ws:
+        ws.receive_json()
+        ws.receive_json()
+        ws.send_json({"type": "screen", "on": False})
+        _sync(ws)
+    assert client.get("/api/screen").text == "off"  # reload / reconnect grace
+    clock[0] += hub_mod.SCREEN_GRACE
+    assert client.get("/api/screen").text == "on"
+
+
+def test_screen_api_is_loopback_only(app):
+    c = TestClient(app, base_url="http://10.0.10.14:8080", client=("10.0.10.53", 50000))
+    assert c.get("/api/screen").status_code == 403
+
+
+def test_screen_reports_from_admin_sockets_are_ignored(app):
+    c = _lan_admin(app)
+    hdrs = {"host": "10.0.10.14:8080", "origin": "http://10.0.10.14:8080"}
+    with c.websocket_connect("/ws", headers=hdrs) as ws:
+        ws.receive_json()
+        ws.receive_json()
+        ws.send_json({"type": "screen", "on": False})
+        _sync(ws)
+        assert app.state.hub.screen_on() is True
+
+
 # ---- public_view: anonymous LAN visitors may view (never control) the board ----------------
 
 LAN_HOST = "wallboard.local"

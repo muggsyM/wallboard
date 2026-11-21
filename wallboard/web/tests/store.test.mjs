@@ -49,6 +49,24 @@ function fakeSocketClass() {
   return { FakeWS, sockets };
 }
 
+test("setScreen sends on change and again after a reconnect", () => {
+  const timers = fakeTimers();
+  const { FakeWS, sockets } = fakeSocketClass();
+  const store = createStore({ url: "ws://x/ws", WebSocket: FakeWS, ...timers });
+  store.setScreen(false); // before connect: remembered only
+  store.connect();
+  sockets[0].open();
+  assert.deepEqual(sockets[0].sent, [{ type: "screen", on: false }]);
+  store.setScreen(false); // unchanged: nothing sent
+  store.setScreen(true);
+  assert.deepEqual(sockets[0].sent.at(-1), { type: "screen", on: true });
+  assert.equal(sockets[0].sent.length, 2);
+  sockets[0].drop();
+  timers.run(1000);
+  sockets[1].open();
+  assert.deepEqual(sockets[1].sent, [{ type: "screen", on: true }]);
+});
+
 function setup() {
   const timers = fakeTimers();
   const { FakeWS, sockets } = fakeSocketClass();

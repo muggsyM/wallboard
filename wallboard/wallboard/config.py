@@ -19,10 +19,19 @@ from pydantic_core import PydanticCustomError
 log = logging.getLogger(__name__)
 
 
+_HHMM = r"^([01]?\d|2[0-3]):[0-5]\d$"
+
+
 class NightMode(BaseModel):
     enabled: bool = False
     start: str = "23:00"
     end: str = "06:00"
+    # Nights ending on a Saturday or Sunday (Friday and Saturday nights) use these when both
+    # are set; None = the same times as every other night (web/display/lib/night.js).
+    weekend_start: str | None = Field(None, pattern=_HHMM)
+    weekend_end: str | None = Field(None, pattern=_HHMM)
+    # Also power the monitor off (deploy/screen-power.sh + wlopm), not just show the dark clock.
+    screen_off: bool = True
 
 
 class Member(BaseModel):

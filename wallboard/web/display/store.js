@@ -11,6 +11,8 @@
 //   store.sendAction(id, command?, data?) -> Promise<{ok, error}> (command: a vacuum-card button or a
 //                             todo action; data: its payload, e.g. a new todo); rejects {ok:false, error:"timeout"} after
 //                             5 s, {ok:false, error:"offline"} when the socket is not open
+//   store.setScreen(on)    -> tell the server whether the monitor should be powered (night mode);
+//                             sent on change and again after each reconnect (kiosk only)
 //
 // Message formats: globals.md "Data model". Dependencies are injectable for node tests.
 
@@ -43,6 +45,7 @@ export function createStore({
   let backoff = BACKOFF_MIN_MS;
   let reconnectTimer = null;
   let seq = 0;
+  let screenOn = null; // last reported screen state; re-sent after every reconnect
 
   function emit(change) {
     for (const fn of [...listeners]) {
@@ -104,6 +107,7 @@ export function createStore({
     sock.onopen = () => {
       backoff = BACKOFF_MIN_MS;
       state.connected = true;
+      if (screenOn !== null) sock.send(JSON.stringify({ type: "screen", on: screenOn }));
       emit("connected");
     };
     sock.onmessage = (ev) => {
@@ -155,5 +159,10 @@ export function createStore({
       return () => listeners.delete(fn);
     },
     sendAction,
+    setScreen(on) {
+      if (on === screenOn) return;
+      screenOn = on;
+      if (ws && ws.readyState === WS.OPEN) ws.send(JSON.stringify({ type: "screen", on }));
+    },
   };
 }

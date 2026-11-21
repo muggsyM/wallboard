@@ -207,6 +207,7 @@ function setNight(on) {
   if (on === nightOn) return;
   nightOn = on;
   if (on) refreshClocks(nightEl);
+  else store.setScreen(true); // a waking touch powers the monitor on at once
   app.classList.toggle("night", on);
 }
 
@@ -219,7 +220,7 @@ function tick() {
   if (!config || !rotator) return;
   // Nightly safety reload so long-running renderer leaks don't accumulate.
   const minute = localMinutes(now, config.timezone);
-  if (crossedMinute(lastMinute, minute, nightlyReloadMinute(config.night))) safeReload("nightly");
+  if (crossedMinute(lastMinute, minute, nightlyReloadMinute(config.night, now, config.timezone))) safeReload("nightly");
   lastMinute = minute;
   if (holds.size) {
     // A page holds the board (see makeHold): keep it awake and on this page.
@@ -227,6 +228,8 @@ function tick() {
     rotator.touch(now);
   }
   setNight(now >= wakeUntil && isNight(now, config.night, config.timezone));
+  // The server powers the monitor off through deploy/screen-power.sh (only the kiosk's report counts).
+  store.setScreen(!(nightOn && config.night?.screen_off !== false));
   if (nightOn) return;
   if (!DEV.norotate && rotator.tick(now)) go("next", now);
 }
