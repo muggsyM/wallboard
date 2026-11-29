@@ -17,6 +17,7 @@ from .config import ConfigStore
 from .gcal import GoogleCalendarService
 from .google_oauth import OAuthStates, RedactCallbackParams
 from .ha_client import HAClient
+from .tariff import TariffStore
 from .hub import Hub
 from .photos import PhotoStore
 from .routes import admin, display, photos_api
@@ -48,7 +49,8 @@ def create_app(data_dir: Path) -> FastAPI:
     app.state.hub.set_topic("config", app.state.store.public_config())
     app.state.photos = PhotoStore(Path(data_dir), app.state.hub)
     app.state.photos.start()
-    app.state.ha = HAClient(app.state.store, app.state.hub)
+    app.state.tariff = TariffStore(Path(data_dir), app.state.hub)
+    app.state.ha = HAClient(app.state.store, app.state.hub, tariff=app.state.tariff)
     dev_calendar = os.environ.get("WALLBOARD_DEV_CALENDAR")  # dev only: sample events, no Google
     app.state.gcal = GoogleCalendarService(
         app.state.store, app.state.hub, dev_calendar=Path(dev_calendar) if dev_calendar else None

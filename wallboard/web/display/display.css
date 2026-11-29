@@ -695,6 +695,27 @@ html.remote .wb-tile.view-only { cursor: default; }
 .wb-vac.pending { opacity: .8; }
 .wb-vac.view-only .wb-vac-room, .wb-vac.view-only .wb-vac-act { opacity: .6; }
 .wb-home-group .wb-lbl { margin-bottom: 1.6cqw; }
+/* Low tariff card (home.js tariffCard): current tariff, then Mon–Fri and Sat–Sun slots. */
+.wb-tariff {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6cqw;
+  padding: 2.4cqw 2.8cqw;
+  border-radius: 3cqw;
+  background: rgba(255, 255, 255, .07);
+}
+.wb-tariff-now { display: flex; align-items: center; gap: 2cqw; font-size: 3.3cqw; opacity: .85; }
+.wb-tariff-now[hidden] { display: none; }
+.wb-tariff-now .mdi { font-size: 4.6cqw; line-height: 1; }
+.wb-tariff-now.nt .mdi { color: var(--wb-home); }
+.wb-tariff-row { display: flex; align-items: center; gap: 2.4cqw; font-size: 3.4cqw; }
+.wb-tariff-k { flex: none; width: 11cqw; opacity: .7; }
+.wb-tariff-row:not(.today) { opacity: .55; }
+.wb-tariff-row.today .wb-tariff-k { opacity: 1; }
+.wb-tariff-slots { display: flex; flex-wrap: wrap; gap: 1.2cqw; min-width: 0; }
+.wb-tariff-slot { padding: .5cqw 1.6cqw; border-radius: 1.6cqw; background: rgba(255, 255, 255, .08); white-space: nowrap; }
+.wb-tariff-slot.active { background: rgba(123, 224, 165, .22); box-shadow: inset 0 0 0 .3cqw rgba(123, 224, 165, .7); }
+.wb-tariff-none { opacity: .6; }
 .wb-status {
   flex: 0 1 auto;
   min-height: 0;

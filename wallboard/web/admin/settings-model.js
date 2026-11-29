@@ -144,6 +144,7 @@ export function cleanConfig(config) {
   const blank = (v) => (typeof v === "string" && v.trim() === "" ? null : v);
   c.ha_url = blank(c.ha_url);
   c.weather_entity = blank(c.weather_entity);
+  c.tariff_entity = blank(c.tariff_entity);
   for (const m of c.members) m.person_entity = blank(m.person_entity);
   for (const r of c.rooms) {
     r.humidity_entity = blank(r.humidity_entity);

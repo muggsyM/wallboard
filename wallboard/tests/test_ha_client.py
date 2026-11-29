@@ -369,3 +369,20 @@ async def test_ha_task_survives_corrupt_config(env, caplog):
         assert "ValueError" in caplog.text
     finally:
         await client.stop()
+
+
+async def test_tariff_entity_feeds_the_tariff_store(env, tmp_path):
+    from wallboard.tariff import TariffStore
+
+    cfg = env.store.config
+    env.store.save_config(cfg.model_copy(update={"tariff_entity": "binary_sensor.hdo_status"}))
+    tariff = TariffStore(tmp_path, env.hub)
+    client = HAClient(env.store, env.hub, tariff=tariff, backoff_base=0.05, backoff_max=0.2, call_timeout=1.0, connect_timeout=1.0)
+    try:
+        assert "binary_sensor.hdo_status" in client.wanted_entities()
+        await client.start()
+        await wait_for(lambda: len(env.hub.snapshot()["tariff"]["days"]) == 3)
+        day = sorted(env.hub.snapshot()["tariff"]["days"].values())[0]
+        assert day == [["00:45", "05:45"], ["14:15", "16:15"], ["22:15", "23:15"]]
+    finally:
+        await client.stop()

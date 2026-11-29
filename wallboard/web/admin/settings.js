@@ -532,6 +532,10 @@ function renderHA() {
     testLine,
     S.entities ? null : h("p", { class: "hint", text: t("admin_ha_no_entities") }),
     field(t("admin_weather_entity"), textInput(c, "weather_entity", { list: "dl-weather", nullable: true, placeholder: "weather.…" }), { loc: "weather_entity" }),
+    field(t("admin_tariff_entity"), textInput(c, "tariff_entity", { list: "dl-binary", nullable: true, placeholder: "binary_sensor.…_hdo_status" }), {
+      loc: "tariff_entity",
+      hint: t("admin_tariff_hint"),
+    }),
     h("h3", { text: t("admin_rooms") }),
     h("div", { class: "stack", dataset: { loc: "rooms" } }, rooms),
     button(t("admin_add_room"), () => {
@@ -684,6 +688,7 @@ function fillDatalists() {
   fill("dl-weather", "weather");
   fill("dl-sensor", "sensor");
   fill("dl-light", "light");
+  fill("dl-binary", "binary_sensor");
 }
 
 async function loadEntities(retries = 0) {

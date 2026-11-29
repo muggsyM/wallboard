@@ -324,5 +324,14 @@
   "task_cancel": "Cancel",
   "task_save": "Save",
   "task_delete": "Delete",
-  "task_space": "space"
+  "task_space": "space",
+  "tariff": "Low tariff",
+  "tariff_weekday": "Mon–Fri",
+  "tariff_weekend": "Sat–Sun",
+  "tariff_now_nt": "Low tariff now",
+  "tariff_now_nt_until": "Low tariff now · until {time}",
+  "tariff_now_vt": "High tariff now",
+  "tariff_now_vt_from": "High tariff now · low from {time}",
+  "admin_tariff_entity": "Low tariff entity (HDO)",
+  "admin_tariff_hint": "HDO binary sensor (e.g. EGD Distribuce …_hdo_status): on = low tariff, hdo_intervals attribute with the times. Shown on the Home page."
 }

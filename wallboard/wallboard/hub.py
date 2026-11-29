@@ -8,7 +8,7 @@ import time
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-TOPICS = ("config", "ha", "calendar", "weather", "photos", "weather_pics", "status")
+TOPICS = ("config", "ha", "calendar", "weather", "photos", "weather_pics", "tariff", "status")
 SEND_TIMEOUT = 5  # seconds; a socket that can't take a message in time is dropped
 SCREEN_GRACE = 20  # seconds the monitor stays off after the last "off" kiosk disconnects
 
@@ -26,6 +26,7 @@ class Hub:
             "weather": None,
             "photos": [],
             "weather_pics": [],
+            "tariff": {"days": {}},
             "status": {"ha": False, "google": {}},
         }
         # Server build id (hash of web/); the display reloads when it changes.

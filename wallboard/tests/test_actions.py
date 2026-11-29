@@ -126,7 +126,7 @@ def test_handle_not_allowed_makes_no_call():
 
 def test_wiring_through_display_websocket(data_dir, monkeypatch):
     ha = FakeHA()
-    monkeypatch.setattr("wallboard.app.HAClient", lambda store, hub: ha)
+    monkeypatch.setattr("wallboard.app.HAClient", lambda store, hub, **kw: ha)
     app = create_app(data_dir)
     app.state.store.save_config(
         Config(tiles=[Tile(entity_id="light.kitchen", group="lights", controllable=True)])

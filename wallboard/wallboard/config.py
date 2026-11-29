@@ -124,6 +124,8 @@ class Config(BaseModel):
     calendars: list[CalendarRef] = []
     ha_url: str | None = None
     weather_entity: str | None = None
+    # HDO (low tariff) entity, e.g. binary_sensor.<...>_hdo_status: the Home page tariff card.
+    tariff_entity: str | None = None
     rooms: list[Room] = []
     tiles: list[Tile] = []
     status_entities: list[str] = []

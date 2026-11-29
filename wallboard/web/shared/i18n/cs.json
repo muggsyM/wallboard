@@ -324,5 +324,14 @@
   "task_cancel": "Zrušit",
   "task_save": "Uložit",
   "task_delete": "Smazat",
-  "task_space": "mezera"
+  "task_space": "mezera",
+  "tariff": "Nízký tarif",
+  "tariff_weekday": "Po–Pá",
+  "tariff_weekend": "So–Ne",
+  "tariff_now_nt": "Teď běží nízký tarif",
+  "tariff_now_nt_until": "Teď běží nízký tarif · do {time}",
+  "tariff_now_vt": "Teď je vysoký tarif",
+  "tariff_now_vt_from": "Teď je vysoký tarif · nízký od {time}",
+  "admin_tariff_entity": "Entita nízkého tarifu (HDO)",
+  "admin_tariff_hint": "Binary sensor HDO (např. EGD Distribuce …_hdo_status): stav zapnuto = nízký tarif, atribut hdo_intervals s časy. Ukáže se na stránce Domov."
 }

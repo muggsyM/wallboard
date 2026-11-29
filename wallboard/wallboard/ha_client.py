@@ -18,6 +18,7 @@ import websockets.asyncio.client
 
 from .config import Config, ConfigStore
 from .hub import Hub
+from .tariff import TariffStore
 
 log = logging.getLogger(__name__)
 # websockets logs frames at DEBUG, which would include the auth message and its token.
@@ -99,6 +100,8 @@ def wanted_entities_for(cfg: Config) -> set[str]:
     wanted.update(m.person_entity for m in cfg.members if m.person_entity)
     if cfg.weather_entity:
         wanted.add(cfg.weather_entity)
+    if cfg.tariff_entity:
+        wanted.add(cfg.tariff_entity)
     if cfg.vacuum:
         wanted.add(cfg.vacuum.entity_id)
         if cfg.vacuum.battery_entity:
@@ -153,6 +156,7 @@ class HAClient:
         connect_timeout: float = 10.0,
         close_timeout: float = 1.0,
         forecast_interval: float = 1800.0,
+        tariff: TariffStore | None = None,
     ) -> None:
         self._store = store
         self._hub = hub
@@ -162,6 +166,7 @@ class HAClient:
         self._connect_timeout = connect_timeout
         self._close_timeout = close_timeout
         self._forecast_interval = forecast_interval
+        self._tariff = tariff
         self._task: asyncio.Task | None = None
         self._ws: Any = None
         self._ids = itertools.count(1)
@@ -334,6 +339,11 @@ class HAClient:
             "last_changed": _iso(raw.get("lc")) or datetime.now(timezone.utc).isoformat(),
         }
         await self._hub.publish({"type": "ha", "entity_id": eid, "state": state})
+        if self._tariff is not None and eid == self._store.config.tariff_entity:
+            try:
+                await self._tariff.observe(raw["a"])
+            except Exception as exc:  # a malformed attribute must never drop the HA session
+                log.warning("tariff schedule not updated: %s", type(exc).__name__)
 
     # ---- requests -----------------------------------------------------------------------
 

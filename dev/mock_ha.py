@@ -58,6 +58,12 @@ STATES = {
     "lock.front_door": {"s": "locked", "a": {"friendly_name": "Front door lock"}},
     "light.living": {"s": "on", "a": {"friendly_name": "Living", "brightness": 200}},
     "light.kids": {"s": "off", "a": {"friendly_name": "Kids"}},
+    # EGD-style HDO (low tariff) sensor: on = low tariff; intervals yesterday..tomorrow.
+    "binary_sensor.hdo_status": {"s": "off", "a": {"friendly_name": "HDO Status", "device_class": "power", "hdo_intervals": [
+        {"od": f"{d}T{a}:00", "do": f"{d}T{b}:00"}
+        for d in [(date.today() + timedelta(days=i)).isoformat() for i in (-1, 0, 1)]
+        for a, b in (("00:45", "05:45"), ("14:15", "16:15"), ("22:15", "23:15"))
+    ]}},
     "switch.coffee": {"s": "on", "a": {"friendly_name": "Coffee machine"}},
 }
 
