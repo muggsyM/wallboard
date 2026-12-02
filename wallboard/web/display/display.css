@@ -695,6 +695,19 @@ html.remote .wb-tile.view-only { cursor: default; }
 .wb-vac.pending { opacity: .8; }
 .wb-vac.view-only .wb-vac-room, .wb-vac.view-only .wb-vac-act { opacity: .6; }
 .wb-home-group .wb-lbl { margin-bottom: 1.6cqw; }
+/* Home "devices": 3 per row and names on up to two lines, so longer labels
+   ("Topení: doma celý den") show in full. Today's quick tiles keep 4 columns. */
+.wb-home-group[data-group="devices"] .wb-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wb-home-group[data-group="devices"] .wb-tile-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  line-height: 1.2;
+  min-height: 2.4em;
+}
 /* Low tariff card (home.js tariffCard): current tariff, then Mon–Fri and Sat–Sun slots. */
 .wb-tariff {
   display: flex;
